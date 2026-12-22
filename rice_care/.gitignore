@@ -1,0 +1,8 @@
+.env
+.env.*
+.dart_define.json
+*.jks
+key.properties
+build/
+.dart_tool/
+.idea/
