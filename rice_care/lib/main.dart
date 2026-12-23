@@ -57,10 +57,7 @@ Future<void> main() async {
 class RiceCareApp extends StatelessWidget {
   final String? configurationError;
 
-  const RiceCareApp({
-    super.key,
-    this.configurationError,
-  });
+  const RiceCareApp({super.key, this.configurationError});
 
   @override
   Widget build(BuildContext context) {
