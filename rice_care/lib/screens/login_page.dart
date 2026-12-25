@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../services/auth_service.dart';
+import '../theme/app_theme.dart';
+import '../widgets/login_decorations.dart';
 import 'farmer_details_page.dart';
 import 'image_selection_page.dart';
 import 'paddy_field_details_page.dart';
@@ -14,19 +17,8 @@ class LoginPage extends StatefulWidget {
 
 class _LoginPageState extends State<LoginPage> {
   final AuthService _authService = AuthService();
-  final _emailController = TextEditingController();
-  final _passwordController = TextEditingController();
-  final _formKey = GlobalKey<FormState>();
 
   bool isLoading = false;
-  bool _obscurePassword = true;
-
-  @override
-  void dispose() {
-    _emailController.dispose();
-    _passwordController.dispose();
-    super.dispose();
-  }
 
   Future<void> _checkFarmerRegistrationAndNavigate() async {
     final hasDetails = await _authService.hasFarmerDetails();
@@ -59,7 +51,7 @@ class _LoginPageState extends State<LoginPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(_friendlyError(error, 'Google Sign-In')),
-          backgroundColor: Colors.red,
+          backgroundColor: AppTheme.errorRed,
         ),
       );
     } finally {
@@ -71,34 +63,8 @@ class _LoginPageState extends State<LoginPage> {
     }
   }
 
-  Future<void> _handleEmailLogin() async {
-    if (isLoading || !_formKey.currentState!.validate()) return;
-    setState(() => isLoading = true);
-
-    try {
-      await _authService.signInWithEmailPassword(
-        email: _emailController.text,
-        password: _passwordController.text,
-      );
-      await _checkFarmerRegistrationAndNavigate();
-    } catch (error) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(_friendlyError(error, 'Email login')),
-          backgroundColor: Colors.red,
-        ),
-      );
-    } finally {
-      if (mounted) setState(() => isLoading = false);
-    }
-  }
-
   String _friendlyError(Object error, String action) {
     final message = error.toString();
-    if (message.toLowerCase().contains('invalid login credentials')) {
-      return 'Invalid email or password.';
-    }
     if (message.toLowerCase().contains('row-level security') ||
         message.toLowerCase().contains('rls')) {
       return 'Unable to access farmer details because of database permissions.';
@@ -108,158 +74,330 @@ class _LoginPageState extends State<LoginPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) => SingleChildScrollView(
-            child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: constraints.maxHeight),
-              child: Padding(
-                padding: const EdgeInsets.all(25),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Icon(
-                      Icons.agriculture,
-                      size: 85,
-                      color: Color(0xFF218838),
-                    ),
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.dark.copyWith(
+        statusBarColor: Colors.transparent,
+        systemNavigationBarColor: const Color(0xFF034E13),
+        systemNavigationBarIconBrightness: Brightness.light,
+      ),
+      child: Scaffold(
+        backgroundColor: const Color(0xFFD9EFFC),
+        body: LayoutBuilder(
+          builder: (context, constraints) {
+            final screenHeight = constraints.maxHeight;
+            final screenWidth = constraints.maxWidth;
+            final isCompact = screenHeight < 680;
+            final bottomInset = MediaQuery.paddingOf(context).bottom;
+            final topInset = MediaQuery.paddingOf(context).top;
 
-                    const SizedBox(height: 15),
+            final waveSectionHeight = (screenHeight * 0.34).clamp(224.0, 315.0);
+            final totalWaveHeight = waveSectionHeight + bottomInset;
+            final logoHeight = (screenHeight * 0.145).clamp(84.0, 132.0);
+            final brandFontSize = (screenWidth * 0.135).clamp(40.0, 56.0);
+            final subtitleFontSize = (screenWidth * 0.043).clamp(14.5, 18.0);
+            final taglineFontSize = (screenWidth * 0.047).clamp(16.0, 19.5);
+            final buttonHeight = isCompact ? 54.0 : 60.0;
+            final horizontalPad = (screenWidth * 0.072).clamp(20.0, 36.0);
 
-                    const Text(
-                      'RiceCare',
-                      style: TextStyle(
-                        fontSize: 32,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF14532D),
+            return Stack(
+              fit: StackFit.expand,
+              children: [
+                // Background: light blue sky + realistic golden rice paddy field.
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  bottom: totalWaveHeight * 0.72,
+                  child: Image.asset(
+                    'assets/images/rice_field_bg.png',
+                    fit: BoxFit.cover,
+                    alignment: const Alignment(0, 0.35),
+                    filterQuality: FilterQuality.high,
+                  ),
+                ),
+
+                // Atmospheric light-blue sky veil over the upper area for crisp
+                // branding contrast while keeping the golden rice field vivid.
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  bottom: totalWaveHeight * 0.72,
+                  child: const DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        stops: [0.0, 0.22, 0.44, 0.57, 0.70],
+                        colors: [
+                          Color(0xA6BFE5FC),
+                          Color(0xCCEAF6FE),
+                          Color(0xD9F4FAFE),
+                          Color(0x73FFFFFF),
+                          Color(0x00FFFFFF),
+                        ],
                       ),
                     ),
+                  ),
+                ),
 
-                    const SizedBox(height: 10),
-
-                    const Text(
-                      'Rice Disease Identification System',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(color: Colors.grey),
-                    ),
-
-                    const SizedBox(height: 50),
-
-                    const Text(
-                      'Welcome to RiceCare',
-                      style: TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-
-                    const SizedBox(height: 12),
-
-                    const Text(
-                      'Identify rice diseases easily using AI technology.',
-                      textAlign: TextAlign.center,
-                    ),
-
-                    const SizedBox(height: 35),
-
-                    SizedBox(
-                      width: double.infinity,
-                      height: 55,
-                      child: ElevatedButton.icon(
-                        icon: isLoading
-                            ? const SizedBox(
-                                width: 20,
-                                height: 20,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: Colors.white,
-                                ),
-                              )
-                            : const Icon(Icons.login),
-                        label: Text(
-                          isLoading ? 'Signing in...' : 'Continue with Google',
-                          style: const TextStyle(fontSize: 16),
-                        ),
-                        onPressed: isLoading ? null : _handleGoogleSignIn,
-                      ),
-                    ),
-
-                    const SizedBox(height: 20),
-                    const Divider(),
-                    const SizedBox(height: 12),
-                    Form(
-                      key: _formKey,
+                // Top branding overlay (logo, RiceCare title, subtitle, tagline).
+                Positioned(
+                  top: topInset + (isCompact ? 16 : screenHeight * 0.045),
+                  left: 16,
+                  right: 16,
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 460),
                       child: Column(
+                        mainAxisSize: MainAxisSize.min,
                         children: [
-                          TextFormField(
-                            controller: _emailController,
-                            keyboardType: TextInputType.emailAddress,
-                            autofillHints: const [AutofillHints.email],
-                            decoration: const InputDecoration(
-                              labelText: 'Email',
-                              prefixIcon: Icon(Icons.email_outlined),
-                            ),
-                            validator: (value) {
-                              final email = value?.trim() ?? '';
-                              if (email.isEmpty) return 'Enter your email';
-                              if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
-                                  .hasMatch(email)) {
-                                return 'Enter a valid email address';
-                              }
-                              return null;
-                            },
-                          ),
-                          const SizedBox(height: 14),
-                          TextFormField(
-                            controller: _passwordController,
-                            obscureText: _obscurePassword,
-                            autofillHints: const [AutofillHints.password],
-                            decoration: InputDecoration(
-                              labelText: 'Password',
-                              prefixIcon: const Icon(Icons.lock_outline),
-                              suffixIcon: IconButton(
-                                tooltip: _obscurePassword
-                                    ? 'Show password'
-                                    : 'Hide password',
-                                icon: Icon(
-                                  _obscurePassword
-                                      ? Icons.visibility_off
-                                      : Icons.visibility,
-                                ),
-                                onPressed: () => setState(
-                                  () => _obscurePassword = !_obscurePassword,
+                          // Golden rice stalk & green leaf emblem blended seamlessly.
+                          SizedBox(
+                            height: logoHeight,
+                            child: MultiplyBlend(
+                              child: Transform.translate(
+                                offset: Offset(logoHeight * 0.04, 0),
+                                child: Image.asset(
+                                  'assets/images/ricecare_logo.png',
+                                  fit: BoxFit.contain,
+                                  filterQuality: FilterQuality.high,
                                 ),
                               ),
                             ),
-                            validator: (value) => value == null || value.isEmpty
-                                ? 'Enter your password'
-                                : null,
                           ),
-                          const SizedBox(height: 16),
-                          SizedBox(
-                            width: double.infinity,
-                            height: 55,
-                            child: ElevatedButton(
-                              onPressed: isLoading ? null : _handleEmailLogin,
-                              child: const Text('Login with Email'),
+                          SizedBox(height: isCompact ? 0 : 2),
+
+                          // Bold italic two-tone "RiceCare" wordmark.
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: RichText(
+                              textAlign: TextAlign.center,
+                              text: TextSpan(
+                                style: TextStyle(
+                                  fontSize: brandFontSize,
+                                  fontWeight: FontWeight.w900,
+                                  fontStyle: FontStyle.italic,
+                                  letterSpacing: -1.4,
+                                  height: 0.98,
+                                ),
+                                children: const [
+                                  TextSpan(
+                                    text: 'Rice',
+                                    style: TextStyle(color: Color(0xFF0A4D18)),
+                                  ),
+                                  TextSpan(
+                                    text: 'Care',
+                                    style: TextStyle(color: Color(0xFF45A31E)),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+
+                          // Decorative double-leaf wave under the title.
+                          RiceCareLeafSwoosh(
+                            width: (screenWidth * 0.52).clamp(165.0, 230.0),
+                            height: isCompact ? 18 : 22,
+                          ),
+                          SizedBox(height: isCompact ? 8 : 12),
+
+                          // Subtitle.
+                          Text(
+                            'Rice Disease Identification System',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: subtitleFontSize,
+                              fontWeight: FontWeight.w700,
+                              color: const Color(0xFF56605B),
+                              letterSpacing: -0.2,
+                            ),
+                          ),
+                          SizedBox(height: isCompact ? 8 : 12),
+
+                          // Tagline with tapered green accent stroke underneath.
+                          Text(
+                            'Healthy Rice, Better Tomorrow',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: taglineFontSize,
+                              fontWeight: FontWeight.w800,
+                              fontStyle: FontStyle.italic,
+                              color: const Color(0xFF0C5F1E),
+                              letterSpacing: -0.1,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Padding(
+                            padding: const EdgeInsets.only(right: 12),
+                            child: TaglineAccentStroke(
+                              width: (screenWidth * 0.42).clamp(130.0, 180.0),
+                              height: 9,
                             ),
                           ),
                         ],
                       ),
                     ),
-
-                    const SizedBox(height: 20),
-
-                    const Text(
-                      'Your Smart Rice Farming Assistant',
-                      style: TextStyle(color: Colors.grey, fontSize: 12),
-                    ),
-                  ],
+                  ),
                 ),
-              ),
-            ),
-          ),
+
+                // Bottom layered green waves, Google Sign-In button, and footer.
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  height: totalWaveHeight,
+                  child: CustomPaint(
+                    painter: const LoginBottomWavesPainter(),
+                    child: Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        horizontalPad,
+                        0,
+                        horizontalPad,
+                        bottomInset,
+                      ),
+                      child: Column(
+                        children: [
+                          // Space above button within the main green wave band.
+                          SizedBox(height: waveSectionHeight * 0.31),
+
+                          // Centered white rounded Google Sign-In button.
+                          ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 420),
+                            child: Container(
+                              width: double.infinity,
+                              height: buttonHeight,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(
+                                  buttonHeight / 2,
+                                ),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: AppTheme.darkGreen.withValues(
+                                      alpha: 0.22,
+                                    ),
+                                    blurRadius: 18,
+                                    offset: const Offset(0, 7),
+                                  ),
+                                ],
+                              ),
+                              child: Material(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(
+                                  buttonHeight / 2,
+                                ),
+                                clipBehavior: Clip.antiAlias,
+                                child: InkWell(
+                                  onTap: isLoading ? null : _handleGoogleSignIn,
+                                  splashColor: AppTheme.lightGreen,
+                                  highlightColor: AppTheme.softGreenTint,
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 24,
+                                    ),
+                                    child: Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        if (isLoading)
+                                          const SizedBox(
+                                            width: 24,
+                                            height: 24,
+                                            child: CircularProgressIndicator(
+                                              strokeWidth: 2.5,
+                                              color: AppTheme.primaryGreen,
+                                            ),
+                                          )
+                                        else
+                                          const GoogleLogoMark(size: 28),
+                                        const SizedBox(width: 16),
+                                        Container(
+                                          width: 1.2,
+                                          height: 24,
+                                          color: const Color(0xFF4C7B56),
+                                        ),
+                                        const SizedBox(width: 16),
+                                        Flexible(
+                                          child: Text(
+                                            isLoading
+                                                ? 'Signing in...'
+                                                : 'Continue with Google',
+                                            overflow: TextOverflow.ellipsis,
+                                            style: TextStyle(
+                                              fontSize: isCompact ? 16.5 : 18,
+                                              fontWeight: FontWeight.w700,
+                                              color: const Color(0xFF0D4E1A),
+                                              letterSpacing: -0.2,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+
+                          const Spacer(),
+
+                          // University footer with subtle lines on both sides.
+                          Padding(
+                            padding: EdgeInsets.only(
+                              bottom: isCompact ? 12 : 16,
+                            ),
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 420),
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: Container(
+                                      height: 1,
+                                      color: Colors.white.withValues(
+                                        alpha: 0.65,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 10),
+                                  Flexible(
+                                    flex: 8,
+                                    child: FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: Text(
+                                        'South Eastern University of Sri Lanka',
+                                        textAlign: TextAlign.center,
+                                        maxLines: 1,
+                                        style: TextStyle(
+                                          fontSize: isCompact ? 12.5 : 13.5,
+                                          fontWeight: FontWeight.w700,
+                                          color: Colors.white,
+                                          letterSpacing: 0.1,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: Container(
+                                      height: 1,
+                                      color: Colors.white.withValues(
+                                        alpha: 0.65,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
         ),
       ),
     );

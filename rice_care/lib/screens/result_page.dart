@@ -1,5 +1,5 @@
-
 import 'package:flutter/material.dart';
+
 import 'disease_information_page.dart';
 
 class ResultPage extends StatelessWidget {
@@ -15,15 +15,12 @@ class ResultPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Prediction Result'),
-      ),
+      appBar: AppBar(title: const Text('Prediction Result')),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(22),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-
             Container(
               height: 190,
               width: double.infinity,
@@ -42,10 +39,7 @@ class ResultPage extends StatelessWidget {
 
             const Text(
               'Identification Completed',
-              style: TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
             ),
 
             const SizedBox(height: 20),
@@ -75,9 +69,7 @@ class ResultPage extends StatelessWidget {
 
                   const SizedBox(height: 15),
 
-                  Text(
-                    'Confidence: ${confidence.toStringAsFixed(1)}%',
-                  ),
+                  Text('Confidence: ${confidence.toStringAsFixed(1)}%'),
                 ],
               ),
             ),
@@ -92,9 +84,7 @@ class ResultPage extends StatelessWidget {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (_) => DiseaseInfoPage(
-                        disease: disease,
-                      ),
+                      builder: (_) => DiseaseInfoPage(disease: disease),
                     ),
                   );
                 },
