@@ -22,9 +22,7 @@ Future<void> main() async {
         'SUPABASE_PUBLISHABLE_KEY using --dart-define.';
   } else {
     final uri = Uri.tryParse(supabaseUrl);
-    if (uri == null ||
-        (uri.scheme != 'https' && uri.scheme != 'http') ||
-        uri.host.isEmpty) {
+    if (uri == null || uri.scheme != 'https' || uri.host.isEmpty) {
       configurationError =
           'SUPABASE_URL is invalid. Expected a URL such as '
           'https://YOUR_PROJECT_REF.supabase.co.';
