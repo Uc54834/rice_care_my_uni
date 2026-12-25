@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import 'image_selection_page.dart';
+import '../theme/app_theme.dart';
+import '../widgets/registration_widgets.dart';
+import 'paddy_field_details_page.dart';
 
 class FarmerDetailsPage extends StatefulWidget {
   const FarmerDetailsPage({super.key});
@@ -15,20 +18,14 @@ class _FarmerDetailsPageState extends State<FarmerDetailsPage> {
   final _nicController = TextEditingController();
   final _nameController = TextEditingController();
   final _ageController = TextEditingController();
-  final _areaController = TextEditingController();
-  final _varietyController = TextEditingController();
-
-  String _areaUnit = 'Acre';
-  double _riceAgeMonths = 3;
   bool _isSaving = false;
+  bool _submitted = false;
 
   @override
   void dispose() {
     _nicController.dispose();
     _nameController.dispose();
     _ageController.dispose();
-    _areaController.dispose();
-    _varietyController.dispose();
     super.dispose();
   }
 
@@ -63,8 +60,13 @@ class _FarmerDetailsPageState extends State<FarmerDetailsPage> {
 
   Future<void> _saveFarmerDetails() async {
     if (_isSaving) return;
+
+    if (!_submitted) {
+      setState(() => _submitted = true);
+    }
     if (!_formKey.currentState!.validate()) return;
 
+    FocusScope.of(context).unfocus();
     setState(() => _isSaving = true);
 
     try {
@@ -85,7 +87,7 @@ class _FarmerDetailsPageState extends State<FarmerDetailsPage> {
       if (existing != null) {
         Navigator.pushReplacement(
           context,
-          MaterialPageRoute(builder: (_) => const IdentificationPage()),
+          MaterialPageRoute(builder: (_) => const PaddyFieldDetailsPage()),
         );
         return;
       }
@@ -95,31 +97,39 @@ class _FarmerDetailsPageState extends State<FarmerDetailsPage> {
         'nic_number': _nicController.text.trim().toUpperCase(),
         'farmer_name': _nameController.text.trim(),
         'farmer_age': int.parse(_ageController.text.trim()),
-        'cultivated_area': double.parse(_areaController.text.trim()),
-        'area_unit': _areaUnit,
-        'rice_variety': _varietyController.text.trim(),
-        'rice_age_months': _riceAgeMonths,
       });
 
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Farmer details saved successfully'),
-          backgroundColor: Color(0xFF218838),
+          content: Row(
+            children: [
+              Icon(Icons.check_circle_outline, color: Colors.white, size: 20),
+              SizedBox(width: 10),
+              Expanded(child: Text('Farmer details saved successfully')),
+            ],
+          ),
+          backgroundColor: AppTheme.primaryGreen,
         ),
       );
 
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (_) => const IdentificationPage()),
+        MaterialPageRoute(builder: (_) => const PaddyFieldDetailsPage()),
       );
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(_friendlyDatabaseError(error)),
-          backgroundColor: Colors.red,
+          content: Row(
+            children: [
+              const Icon(Icons.error_outline, color: Colors.white, size: 20),
+              const SizedBox(width: 10),
+              Expanded(child: Text(_friendlyDatabaseError(error))),
+            ],
+          ),
+          backgroundColor: AppTheme.errorRed,
         ),
       );
     } finally {
@@ -129,175 +139,216 @@ class _FarmerDetailsPageState extends State<FarmerDetailsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final bottomPadding = MediaQuery.viewPaddingOf(context).bottom;
+
     return Scaffold(
-      appBar: AppBar(title: const Text('Farmer Details')),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(22),
-        child: Form(
-          key: _formKey,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Icon(Icons.person_pin, size: 65, color: Color(0xFF218838)),
-              const SizedBox(height: 15),
-              const Text(
-                'Personal Information',
-                style: TextStyle(fontSize: 23, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 25),
-
-              const Text('NIC Number'),
-              const SizedBox(height: 8),
-              TextFormField(
-                controller: _nicController,
-                textCapitalization: TextCapitalization.characters,
-                decoration: const InputDecoration(
-                  hintText: 'Old: 123456789V or New: 200012345678',
-                  prefixIcon: Icon(Icons.badge_outlined),
-                ),
-                validator: (value) {
-                  final nic = value?.trim() ?? '';
-                  if (nic.isEmpty) return 'Please enter your NIC number';
-                  if (!_isValidSriLankanNic(nic)) {
-                    return 'Enter a valid Sri Lankan NIC number';
-                  }
-                  return null;
-                },
-              ),
-
-              const SizedBox(height: 18),
-              const Text('Farmer Name'),
-              const SizedBox(height: 8),
-              TextFormField(
-                controller: _nameController,
-                textCapitalization: TextCapitalization.words,
-                decoration: const InputDecoration(
-                  hintText: 'Enter farmer name',
-                  prefixIcon: Icon(Icons.person),
-                ),
-                validator: (value) => value == null || value.trim().isEmpty
-                    ? 'Please enter the farmer name'
-                    : null,
-              ),
-
-              const SizedBox(height: 18),
-              const Text('Farmer Age'),
-              const SizedBox(height: 8),
-              TextFormField(
-                controller: _ageController,
-                keyboardType: TextInputType.number,
-                decoration: const InputDecoration(
-                  hintText: 'Enter age',
-                  prefixIcon: Icon(Icons.calendar_today),
-                ),
-                validator: (value) {
-                  final age = int.tryParse(value?.trim() ?? '');
-                  if (age == null || age < 1 || age > 120) {
-                    return 'Enter an age between 1 and 120';
-                  }
-                  return null;
-                },
-              ),
-
-              const SizedBox(height: 18),
-              const Text('Cultivated Area'),
-              const SizedBox(height: 8),
-              TextFormField(
-                controller: _areaController,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-                decoration: const InputDecoration(
-                  hintText: 'Enter cultivated area',
-                  prefixIcon: Icon(Icons.square_foot),
-                ),
-                validator: (value) {
-                  final area = double.tryParse(value?.trim() ?? '');
-                  if (area == null || area <= 0) {
-                    return 'Enter a cultivated area greater than 0';
-                  }
-                  return null;
-                },
-              ),
-
-              const SizedBox(height: 18),
-              const Text('Area Unit'),
-              const SizedBox(height: 8),
-              DropdownButtonFormField<String>(
-                initialValue: _areaUnit,
-                decoration: const InputDecoration(
-                  prefixIcon: Icon(Icons.straighten),
-                ),
-                items: const [
-                  DropdownMenuItem(value: 'Acre', child: Text('Acre')),
-                  DropdownMenuItem(value: 'Perch', child: Text('Perch')),
-                ],
-                onChanged: _isSaving
-                    ? null
-                    : (value) {
-                        if (value != null) {
-                          setState(() => _areaUnit = value);
-                        }
-                      },
-              ),
-
-              const SizedBox(height: 18),
-              const Text('Rice Variety'),
-              const SizedBox(height: 8),
-              TextFormField(
-                controller: _varietyController,
-                textCapitalization: TextCapitalization.words,
-                decoration: const InputDecoration(
-                  hintText: 'Enter rice variety',
-                  prefixIcon: Icon(Icons.grass),
-                ),
-                validator: (value) => value == null || value.trim().isEmpty
-                    ? 'Please enter the rice variety'
-                    : null,
-              ),
-
-              const SizedBox(height: 18),
-              const Text('Rice Age'),
-              const SizedBox(height: 8),
-              DropdownButtonFormField<double>(
-                initialValue: _riceAgeMonths,
-                decoration: const InputDecoration(
-                  prefixIcon: Icon(Icons.schedule),
-                ),
-                items: const [
-                  DropdownMenuItem(value: 3, child: Text('3 Months')),
-                  DropdownMenuItem(value: 3.5, child: Text('3.5 Months')),
-                  DropdownMenuItem(value: 5, child: Text('5 Months')),
-                ],
-                onChanged: _isSaving
-                    ? null
-                    : (value) {
-                        if (value != null) {
-                          setState(() => _riceAgeMonths = value);
-                        }
-                      },
-              ),
-
-              const SizedBox(height: 30),
-              SizedBox(
-                width: double.infinity,
-                height: 52,
-                child: ElevatedButton(
-                  onPressed: _isSaving ? null : _saveFarmerDetails,
-                  child: _isSaving
-                      ? const SizedBox(
-                          width: 22,
-                          height: 22,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Colors.white,
+      appBar: AppBar(
+        title: const Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.eco_rounded, color: AppTheme.primaryGreen, size: 22),
+            SizedBox(width: 8),
+            Text('RiceCare'),
+          ],
+        ),
+      ),
+      body: SafeArea(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            return SingleChildScrollView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              padding: EdgeInsets.fromLTRB(20, 8, 20, 28 + bottomPadding),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 520),
+                  child: Form(
+                    key: _formKey,
+                    autovalidateMode: _submitted
+                        ? AutovalidateMode.onUserInteraction
+                        : AutovalidateMode.disabled,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const RegistrationStepIndicator(
+                          currentStep: 1,
+                          totalSteps: 2,
+                          stepLabel: 'Personal Details',
+                        ),
+                        const SizedBox(height: 16),
+                        const RiceHeaderBanner(
+                          title: 'Farmer Registration',
+                          subtitle: "Let's get to know you better",
+                          icon: Icons.agriculture_rounded,
+                        ),
+                        const SizedBox(height: 20),
+                        FormSectionCard(
+                          title: 'Personal Information',
+                          subtitle: 'Enter your details as on your NIC card',
+                          icon: Icons.person_outline_rounded,
+                          children: [
+                            const FormFieldLabel(
+                              label: 'NIC Number',
+                              helperText: 'Old or New format',
+                            ),
+                            TextFormField(
+                              controller: _nicController,
+                              enabled: !_isSaving,
+                              textCapitalization: TextCapitalization.characters,
+                              textInputAction: TextInputAction.next,
+                              inputFormatters: [
+                                FilteringTextInputFormatter.allow(
+                                  RegExp(r'[0-9vVxX]'),
+                                ),
+                                LengthLimitingTextInputFormatter(12),
+                              ],
+                              decoration: const InputDecoration(
+                                hintText: 'e.g. 123456789V or 200012345678',
+                                prefixIcon: Icon(
+                                  Icons.badge_outlined,
+                                  color: AppTheme.primaryGreen,
+                                ),
+                              ),
+                              validator: (value) {
+                                final nic = value?.trim() ?? '';
+                                if (nic.isEmpty) {
+                                  return 'Please enter your NIC number';
+                                }
+                                if (!_isValidSriLankanNic(nic)) {
+                                  return 'Enter a valid Sri Lankan NIC number';
+                                }
+                                return null;
+                              },
+                            ),
+                            const SizedBox(height: 18),
+                            const FormFieldLabel(label: 'Farmer Name'),
+                            TextFormField(
+                              controller: _nameController,
+                              enabled: !_isSaving,
+                              textCapitalization: TextCapitalization.words,
+                              textInputAction: TextInputAction.next,
+                              autofillHints: const [AutofillHints.name],
+                              decoration: const InputDecoration(
+                                hintText: 'Enter your full name',
+                                prefixIcon: Icon(
+                                  Icons.person_outline_rounded,
+                                  color: AppTheme.primaryGreen,
+                                ),
+                              ),
+                              validator: (value) =>
+                                  value == null || value.trim().isEmpty
+                                  ? 'Please enter the farmer name'
+                                  : null,
+                            ),
+                            const SizedBox(height: 18),
+                            const FormFieldLabel(
+                              label: 'Farmer Age',
+                              helperText: 'Years',
+                            ),
+                            TextFormField(
+                              controller: _ageController,
+                              enabled: !_isSaving,
+                              keyboardType: TextInputType.number,
+                              textInputAction: TextInputAction.done,
+                              inputFormatters: [
+                                FilteringTextInputFormatter.digitsOnly,
+                                LengthLimitingTextInputFormatter(3),
+                              ],
+                              onFieldSubmitted: (_) => _saveFarmerDetails(),
+                              decoration: const InputDecoration(
+                                hintText: 'Enter your age',
+                                prefixIcon: Icon(
+                                  Icons.calendar_today_outlined,
+                                  color: AppTheme.primaryGreen,
+                                ),
+                              ),
+                              validator: (value) {
+                                final age = int.tryParse(value?.trim() ?? '');
+                                if (age == null || age < 1 || age > 120) {
+                                  return 'Enter an age between 1 and 120';
+                                }
+                                return null;
+                              },
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 14),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 12,
                           ),
-                        )
-                      : const Text('Save & Continue'),
+                          decoration: BoxDecoration(
+                            color: AppTheme.softGreenTint,
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(
+                              color: AppTheme.borderGreen.withValues(
+                                alpha: 0.9,
+                              ),
+                            ),
+                          ),
+                          child: const Row(
+                            children: [
+                              Icon(
+                                Icons.verified_user_outlined,
+                                size: 19,
+                                color: AppTheme.primaryGreen,
+                              ),
+                              SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  'Your personal details are securely saved to your RiceCare account.',
+                                  style: TextStyle(
+                                    fontSize: 12.5,
+                                    color: AppTheme.textSecondary,
+                                    height: 1.35,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 24),
+                        SizedBox(
+                          width: double.infinity,
+                          height: 54,
+                          child: ElevatedButton(
+                            onPressed: _isSaving ? null : _saveFarmerDetails,
+                            child: _isSaving
+                                ? const Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      SizedBox(
+                                        width: 20,
+                                        height: 20,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2.2,
+                                          color: Colors.white,
+                                        ),
+                                      ),
+                                      SizedBox(width: 12),
+                                      Text('Saving...'),
+                                    ],
+                                  )
+                                : const Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Text('Continue'),
+                                      SizedBox(width: 8),
+                                      Icon(
+                                        Icons.arrow_forward_rounded,
+                                        size: 20,
+                                      ),
+                                    ],
+                                  ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
-            ],
-          ),
+            );
+          },
         ),
       ),
     );

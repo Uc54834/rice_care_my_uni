@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../services/auth_service.dart';
 import 'farmer_details_page.dart';
 import 'image_selection_page.dart';
+import 'paddy_field_details_page.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -29,14 +30,18 @@ class _LoginPageState extends State<LoginPage> {
 
   Future<void> _checkFarmerRegistrationAndNavigate() async {
     final hasDetails = await _authService.hasFarmerDetails();
+    final hasFields = hasDetails ? await _authService.hasPaddyFields() : false;
 
     if (!mounted) return;
 
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(
-        builder: (_) =>
-            hasDetails ? const IdentificationPage() : const FarmerDetailsPage(),
+        builder: (_) => !hasDetails
+            ? const FarmerDetailsPage()
+            : hasFields
+            ? const IdentificationPage()
+            : const PaddyFieldDetailsPage(),
       ),
     );
   }

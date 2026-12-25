@@ -1,6 +1,7 @@
-
 import 'package:flutter/material.dart';
+
 import 'result_page.dart';
+import 'paddy_field_details_page.dart';
 
 class IdentificationPage extends StatelessWidget {
   const IdentificationPage({super.key});
@@ -8,31 +9,21 @@ class IdentificationPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Rice Disease Detection'),
-      ),
+      appBar: AppBar(title: const Text('Rice Disease Detection')),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(22),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-
             const SizedBox(height: 25),
 
-            const Icon(
-              Icons.eco,
-              size: 75,
-              color: Color(0xFF218838),
-            ),
+            const Icon(Icons.eco, size: 75, color: Color(0xFF218838)),
 
             const SizedBox(height: 15),
 
             const Text(
               'Identify Rice Disease',
-              style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
             ),
 
             const SizedBox(height: 10),
@@ -50,9 +41,7 @@ class IdentificationPage extends StatelessWidget {
               decoration: BoxDecoration(
                 color: const Color(0xFFEAF5EC),
                 borderRadius: BorderRadius.circular(18),
-                border: Border.all(
-                  color: const Color(0xFFB7DDBD),
-                ),
+                border: Border.all(color: const Color(0xFFB7DDBD)),
               ),
               child: const Column(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -118,6 +107,24 @@ class IdentificationPage extends StatelessWidget {
                         disease: 'Neck Blast',
                         confidence: 96.0,
                       ),
+                    ),
+                  );
+                },
+              ),
+            ),
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              height: 52,
+              child: OutlinedButton.icon(
+                icon: const Icon(Icons.add),
+                label: const Text('Add Another Paddy Field'),
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) =>
+                          const PaddyFieldDetailsPage(isAddingField: true),
                     ),
                   );
                 },

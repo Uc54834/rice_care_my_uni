@@ -17,7 +17,9 @@ class AuthService {
       }
 
       final GoogleSignInAccount googleUser = await _googleSignIn.authenticate();
+
       final GoogleSignInAuthentication googleAuth = googleUser.authentication;
+
       final String? idToken = googleAuth.idToken;
 
       if (idToken == null) {
@@ -38,9 +40,8 @@ class AuthService {
       if (error.statusCode == '401' &&
           error.message.toLowerCase().contains('invalid api key')) {
         throw Exception(
-          'Supabase rejected the API key (401 Invalid API key). Verify that '
-          'SUPABASE_PUBLISHABLE_KEY is active, copied completely with no extra '
-          'quotes/spaces, and belongs to the same project as SUPABASE_URL.',
+          'Supabase rejected the API key (401 Invalid API key). '
+          'Verify SUPABASE_PUBLISHABLE_KEY and SUPABASE_URL.',
         );
       }
       rethrow;
@@ -67,6 +68,7 @@ class AuthService {
 
   Future<bool> hasFarmerDetails() async {
     final user = _supabase.auth.currentUser;
+
     if (user == null) {
       throw Exception('No authenticated user found.');
     }
@@ -75,6 +77,23 @@ class AuthService {
         .from('farmer_details')
         .select('user_id')
         .eq('user_id', user.id)
+        .maybeSingle();
+
+    return record != null;
+  }
+
+  Future<bool> hasPaddyFields() async {
+    final user = _supabase.auth.currentUser;
+
+    if (user == null) {
+      throw Exception('No authenticated user found.');
+    }
+
+    final record = await _supabase
+        .from('farm_fields')
+        .select('field_id')
+        .eq('user_id', user.id)
+        .limit(1)
         .maybeSingle();
 
     return record != null;
