@@ -36,6 +36,9 @@ dependencies:
   cupertino_icons: ^1.0.8
   supabase_flutter: ^2.18.5
   google_sign_in: ^7.2.0
+  image_picker: ^1.2.4
+  flutter_litert: ^4.5.0
+  image: ^4.14.0
 
 dev_dependencies:
   flutter_test:
@@ -63,6 +66,7 @@ flutter:
   assets:
     - assets/images/
     - assets/images/decorations/
+    - assets/models/rice_disease_model_fixed.tflite
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

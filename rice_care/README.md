@@ -48,3 +48,25 @@ Also enable Google under Supabase Dashboard > Authentication > Sign In /
 Providers, and configure the provider with the matching Google Web client
 credentials. Supabase is initialized in `main()` before the login screen and
 authentication service are created.
+
+## Rice disease prediction and history
+
+The bundled `assets/models/rice_disease_model_fixed.tflite` model is loaded
+locally with `flutter_litert`. Its verified input is `[1, 224, 224, 3]`
+float32 and its output is `[1, 4]` float32 with a Softmax output. Image
+preprocessing uses RGB, direct bilinear resize to 224x224, and
+`(pixel / 127.5) - 1`. Class order is Dead Heart, Healthy Rice, Neck Blast,
+White Head.
+
+After prediction, the original selected image is uploaded to the private
+`rice-disease-images` bucket, then saved in `public.prediction_history`. Apply
+`supabase/migrations/20261226195000_prediction_history_and_image_storage.sql`
+to the same Supabase project as the app. It keeps the bucket private and adds
+owner-only RLS policies for prediction rows and bucket objects. Never add a
+service-role key to the app.
+
+On an Android device, provide the Supabase URL and publishable (or legacy anon)
+key as described above. Sign in, capture an image or choose one from the
+gallery, and tap **Predict Disease**. If uploading or saving fails, use the
+retry action on the result screen. Open **Prediction History** to load older
+predictions and view their images through short-lived signed URLs.
