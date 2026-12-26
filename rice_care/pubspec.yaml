@@ -66,6 +66,7 @@ flutter:
   assets:
     - assets/images/
     - assets/images/decorations/
+    - assets/images/illustrations/
     - assets/models/rice_disease_model_fixed.tflite
 
   # An image asset can refer to one or more resolution-specific "variants", see
