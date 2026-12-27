@@ -590,6 +590,8 @@ class _ResultPageState extends State<ResultPage> {
                                     MaterialPageRoute(
                                       builder: (_) => DiseaseInfoPage(
                                         disease: prediction.disease,
+                                        imagePath: widget.image.path,
+                                        initialLanguage: _selectedLanguage,
                                       ),
                                     ),
                                   );
