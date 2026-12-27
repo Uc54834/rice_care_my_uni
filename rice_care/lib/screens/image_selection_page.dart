@@ -305,7 +305,10 @@ class _IdentificationPageState extends State<IdentificationPage> {
   void _openHistory() {
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => const PredictionHistoryPage()),
+      MaterialPageRoute(
+        builder: (_) =>
+            PredictionHistoryPage(initialLanguage: _selectedLanguage),
+      ),
     );
   }
 

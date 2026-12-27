@@ -138,6 +138,31 @@ class PredictionHistoryService {
         .toList(growable: false);
   }
 
+  Future<int> fetchPredictionCount() async {
+    final userId = _authenticatedUserId;
+    return _supabase
+        .from('prediction_history')
+        .count(CountOption.exact)
+        .eq('user_id', userId);
+  }
+
+  Future<void> deletePrediction(String id) async {
+    final userId = _authenticatedUserId;
+    final deleted = await _supabase
+        .from('prediction_history')
+        .delete()
+        .eq('id', id)
+        .eq('user_id', userId)
+        .select('id')
+        .maybeSingle();
+
+    if (deleted == null) {
+      throw StateError(
+        'Prediction record was not found or could not be deleted.',
+      );
+    }
+  }
+
   Future<String> createImageSignedUrl(String imagePath) async {
     _validateOwnedImagePath(imagePath, _authenticatedUserId);
     return _supabase.storage
