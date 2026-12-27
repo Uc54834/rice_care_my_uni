@@ -292,7 +292,11 @@ class _IdentificationPageState extends State<IdentificationPage> {
       await Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (_) => ResultPage(prediction: prediction, image: image),
+          builder: (_) => ResultPage(
+            prediction: prediction,
+            image: image,
+            initialLanguage: _selectedLanguage,
+          ),
         ),
       );
     } catch (error) {
