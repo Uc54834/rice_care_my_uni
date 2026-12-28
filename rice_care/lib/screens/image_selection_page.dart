@@ -355,9 +355,9 @@ class _IdentificationPageState extends State<IdentificationPage> {
             ),
           ),
           Padding(
-            padding: EdgeInsets.fromLTRB(16, topInset + 10, 14, 48),
+            padding: EdgeInsets.fromLTRB(16, topInset + 10, 12, 48),
             child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Expanded(
                   child: Row(
@@ -410,11 +410,17 @@ class _IdentificationPageState extends State<IdentificationPage> {
                     ],
                   ),
                 ),
-                const SizedBox(width: 8),
-                Flexible(
+                const SizedBox(width: 6),
+                ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: (MediaQuery.sizeOf(context).width * 0.54).clamp(
+                      150.0,
+                      220.0,
+                    ),
+                  ),
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
-                    alignment: Alignment.topRight,
+                    alignment: Alignment.centerRight,
                     child: AppLanguageSelector(
                       selectedLanguage: _selectedLanguage,
                       onSelected: _onLanguageSelected,
