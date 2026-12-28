@@ -90,13 +90,12 @@ class _LoginPageState extends State<LoginPage> {
             final bottomInset = MediaQuery.paddingOf(context).bottom;
             final topInset = MediaQuery.paddingOf(context).top;
 
-            final waveSectionHeight = (screenHeight * 0.34).clamp(224.0, 315.0);
-            final totalWaveHeight = waveSectionHeight + bottomInset;
+            final waveSectionHeight = (screenHeight * 0.34).clamp(236.0, 315.0);
             final logoHeight = (screenHeight * 0.145).clamp(84.0, 132.0);
             final brandFontSize = (screenWidth * 0.135).clamp(40.0, 56.0);
             final subtitleFontSize = (screenWidth * 0.043).clamp(14.5, 18.0);
             final taglineFontSize = (screenWidth * 0.047).clamp(16.0, 19.5);
-            final buttonHeight = isCompact ? 54.0 : 60.0;
+            final buttonHeight = isCompact ? 52.0 : 60.0;
             final horizontalPad = (screenWidth * 0.072).clamp(20.0, 36.0);
 
             return Stack(
@@ -107,7 +106,7 @@ class _LoginPageState extends State<LoginPage> {
                   top: 0,
                   left: 0,
                   right: 0,
-                  bottom: totalWaveHeight * 0.72,
+                  bottom: bottomInset + waveSectionHeight * 0.72,
                   child: Image.asset(
                     'assets/images/rice_field_bg.png',
                     fit: BoxFit.cover,
@@ -122,7 +121,7 @@ class _LoginPageState extends State<LoginPage> {
                   top: 0,
                   left: 0,
                   right: 0,
-                  bottom: totalWaveHeight * 0.72,
+                  bottom: bottomInset + waveSectionHeight * 0.72,
                   child: const DecoratedBox(
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
@@ -247,152 +246,226 @@ class _LoginPageState extends State<LoginPage> {
                   left: 0,
                   right: 0,
                   bottom: 0,
-                  height: totalWaveHeight,
-                  child: CustomPaint(
-                    painter: const LoginBottomWavesPainter(),
-                    child: Padding(
-                      padding: EdgeInsets.fromLTRB(
-                        horizontalPad,
-                        0,
-                        horizontalPad,
-                        bottomInset,
-                      ),
-                      child: Column(
-                        children: [
-                          // Space above button within the main green wave band.
-                          SizedBox(height: waveSectionHeight * 0.31),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      SizedBox(
+                        width: double.infinity,
+                        height: waveSectionHeight,
+                        child: CustomPaint(
+                          painter: const LoginBottomWavesPainter(),
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: horizontalPad,
+                            ),
+                            child: Column(
+                              children: [
+                                // Space above button within the main green wave band.
+                                SizedBox(
+                                  height:
+                                      waveSectionHeight *
+                                      (isCompact ? 0.27 : 0.29),
+                                ),
 
-                          // Centered white rounded Google Sign-In button.
-                          ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 420),
-                            child: Container(
-                              width: double.infinity,
-                              height: buttonHeight,
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(
-                                  buttonHeight / 2,
-                                ),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: AppTheme.darkGreen.withValues(
-                                      alpha: 0.22,
-                                    ),
-                                    blurRadius: 18,
-                                    offset: const Offset(0, 7),
+                                // Centered white rounded Google Sign-In button.
+                                ConstrainedBox(
+                                  constraints: const BoxConstraints(
+                                    maxWidth: 420,
                                   ),
-                                ],
-                              ),
-                              child: Material(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(
-                                  buttonHeight / 2,
-                                ),
-                                clipBehavior: Clip.antiAlias,
-                                child: InkWell(
-                                  onTap: isLoading ? null : _handleGoogleSignIn,
-                                  splashColor: AppTheme.lightGreen,
-                                  highlightColor: AppTheme.softGreenTint,
-                                  child: Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 24,
-                                    ),
-                                    child: Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      children: [
-                                        if (isLoading)
-                                          const SizedBox(
-                                            width: 24,
-                                            height: 24,
-                                            child: CircularProgressIndicator(
-                                              strokeWidth: 2.5,
-                                              color: AppTheme.primaryGreen,
-                                            ),
-                                          )
-                                        else
-                                          const GoogleLogoMark(size: 28),
-                                        const SizedBox(width: 16),
-                                        Container(
-                                          width: 1.2,
-                                          height: 24,
-                                          color: const Color(0xFF4C7B56),
-                                        ),
-                                        const SizedBox(width: 16),
-                                        Flexible(
-                                          child: Text(
-                                            isLoading
-                                                ? 'Signing in...'
-                                                : 'Continue with Google',
-                                            overflow: TextOverflow.ellipsis,
-                                            style: TextStyle(
-                                              fontSize: isCompact ? 16.5 : 18,
-                                              fontWeight: FontWeight.w700,
-                                              color: const Color(0xFF0D4E1A),
-                                              letterSpacing: -0.2,
-                                            ),
+                                  child: Container(
+                                    width: double.infinity,
+                                    height: buttonHeight,
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(
+                                        buttonHeight / 2,
+                                      ),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: AppTheme.darkGreen.withValues(
+                                            alpha: 0.22,
                                           ),
+                                          blurRadius: 18,
+                                          offset: const Offset(0, 7),
                                         ),
                                       ],
                                     ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-
-                          const Spacer(),
-
-                          // University footer with subtle lines on both sides.
-                          Padding(
-                            padding: EdgeInsets.only(
-                              bottom: isCompact ? 12 : 16,
-                            ),
-                            child: ConstrainedBox(
-                              constraints: const BoxConstraints(maxWidth: 420),
-                              child: Row(
-                                children: [
-                                  Expanded(
-                                    child: Container(
-                                      height: 1,
-                                      color: Colors.white.withValues(
-                                        alpha: 0.65,
+                                    child: Material(
+                                      color: Colors.white,
+                                      borderRadius: BorderRadius.circular(
+                                        buttonHeight / 2,
                                       ),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 10),
-                                  Flexible(
-                                    flex: 8,
-                                    child: FittedBox(
-                                      fit: BoxFit.scaleDown,
-                                      child: Text(
-                                        'South Eastern University of Sri Lanka',
-                                        textAlign: TextAlign.center,
-                                        maxLines: 1,
-                                        style: TextStyle(
-                                          fontSize: isCompact ? 12.5 : 13.5,
-                                          fontWeight: FontWeight.w700,
-                                          color: Colors.white,
-                                          letterSpacing: 0.1,
+                                      clipBehavior: Clip.antiAlias,
+                                      child: InkWell(
+                                        onTap: isLoading
+                                            ? null
+                                            : _handleGoogleSignIn,
+                                        splashColor: AppTheme.lightGreen,
+                                        highlightColor: AppTheme.softGreenTint,
+                                        child: Padding(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 24,
+                                          ),
+                                          child: Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.center,
+                                            children: [
+                                              if (isLoading)
+                                                const SizedBox(
+                                                  width: 24,
+                                                  height: 24,
+                                                  child:
+                                                      CircularProgressIndicator(
+                                                        strokeWidth: 2.5,
+                                                        color: AppTheme
+                                                            .primaryGreen,
+                                                      ),
+                                                )
+                                              else
+                                                const GoogleLogoMark(size: 28),
+                                              const SizedBox(width: 16),
+                                              Container(
+                                                width: 1.2,
+                                                height: 24,
+                                                color: const Color(0xFF4C7B56),
+                                              ),
+                                              const SizedBox(width: 16),
+                                              Flexible(
+                                                child: Text(
+                                                  isLoading
+                                                      ? 'Signing in...'
+                                                      : 'Continue with Google',
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                  style: TextStyle(
+                                                    fontSize: isCompact
+                                                        ? 16.5
+                                                        : 18,
+                                                    fontWeight: FontWeight.w700,
+                                                    color: const Color(
+                                                      0xFF0D4E1A,
+                                                    ),
+                                                    letterSpacing: -0.2,
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
                                         ),
                                       ),
                                     ),
                                   ),
-                                  const SizedBox(width: 10),
-                                  Expanded(
-                                    child: Container(
-                                      height: 1,
-                                      color: Colors.white.withValues(
-                                        alpha: 0.65,
+                                ),
+
+                                const Spacer(),
+
+                                // University and faculty branding inside the
+                                // dark-green footer band, clear of system nav bar.
+                                Padding(
+                                  padding: EdgeInsets.only(
+                                    bottom: isCompact ? 10 : 14,
+                                  ),
+                                  child: Center(
+                                    child: ConstrainedBox(
+                                      constraints: const BoxConstraints(
+                                        maxWidth: 420,
+                                      ),
+                                      child: SizedBox(
+                                        width: double.infinity,
+                                        child: Column(
+                                          mainAxisSize: MainAxisSize.min,
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.center,
+                                          children: [
+                                            Row(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.center,
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.center,
+                                              children: [
+                                                Expanded(
+                                                  child: Container(
+                                                    height: 1,
+                                                    color: Colors.white
+                                                        .withValues(
+                                                          alpha: 0.72,
+                                                        ),
+                                                  ),
+                                                ),
+                                                const SizedBox(width: 10),
+                                                Flexible(
+                                                  flex: 8,
+                                                  child: FittedBox(
+                                                    fit: BoxFit.scaleDown,
+                                                    alignment: Alignment.center,
+                                                    child: Text(
+                                                      'South Eastern University of Sri Lanka',
+                                                      textAlign:
+                                                          TextAlign.center,
+                                                      maxLines: 1,
+                                                      style: TextStyle(
+                                                        fontSize: isCompact
+                                                            ? 12.5
+                                                            : 13.5,
+                                                        fontWeight:
+                                                            FontWeight.w700,
+                                                        color: Colors.white,
+                                                        letterSpacing: 0.1,
+                                                        height: 1.2,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                                const SizedBox(width: 10),
+                                                Expanded(
+                                                  child: Container(
+                                                    height: 1,
+                                                    color: Colors.white
+                                                        .withValues(
+                                                          alpha: 0.72,
+                                                        ),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                            SizedBox(height: isCompact ? 4 : 5),
+                                            Center(
+                                              child: FittedBox(
+                                                fit: BoxFit.scaleDown,
+                                                alignment: Alignment.center,
+                                                child: Text(
+                                                  'Faculty of Technology',
+                                                  textAlign: TextAlign.center,
+                                                  maxLines: 1,
+                                                  style: TextStyle(
+                                                    fontSize: isCompact
+                                                        ? 11.5
+                                                        : 12.5,
+                                                    fontWeight: FontWeight.w700,
+                                                    color: Colors.white,
+                                                    letterSpacing: 0.1,
+                                                    height: 1.2,
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
                                       ),
                                     ),
                                   ),
-                                ],
-                              ),
+                                ),
+                              ],
                             ),
                           ),
-                        ],
+                        ),
                       ),
-                    ),
+                      if (bottomInset > 0)
+                        Container(
+                          width: double.infinity,
+                          height: bottomInset,
+                          color: const Color(0xFF034E13),
+                        ),
+                    ],
                   ),
                 ),
               ],
