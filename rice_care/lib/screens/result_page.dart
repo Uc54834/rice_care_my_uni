@@ -296,6 +296,7 @@ class _ResultPageState extends State<ResultPage> {
   Widget build(BuildContext context) {
     final prediction = widget.prediction;
     final copy = _copy;
+    final predictedColors = _DiseaseColorScheme.forDisease(prediction.disease);
     final mediaPadding = MediaQuery.paddingOf(context);
     final screenWidth = MediaQuery.sizeOf(context).width;
     final isCompact = screenWidth < 360;
@@ -421,17 +422,18 @@ class _ResultPageState extends State<ResultPage> {
                               ),
                               const SizedBox(height: 12),
 
-                              // Light-green predicted disease result card.
+                              // Dynamically coloured predicted disease card.
                               Container(
                                 padding: EdgeInsets.symmetric(
                                   horizontal: isCompact ? 14 : 16,
                                   vertical: isCompact ? 12 : 14,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFFE3F4E4),
+                                  color: predictedColors.background,
                                   borderRadius: BorderRadius.circular(16),
                                   border: Border.all(
-                                    color: const Color(0xFFD0EAD2),
+                                    color: predictedColors.border,
+                                    width: 1.3,
                                   ),
                                 ),
                                 child: Row(
@@ -439,13 +441,13 @@ class _ResultPageState extends State<ResultPage> {
                                     Container(
                                       width: isCompact ? 50 : 56,
                                       height: isCompact ? 50 : 56,
-                                      decoration: const BoxDecoration(
-                                        color: Color(0xFFD2EED3),
+                                      decoration: BoxDecoration(
+                                        color: predictedColors.iconBackground,
                                         shape: BoxShape.circle,
                                       ),
-                                      child: const Icon(
+                                      child: Icon(
                                         Icons.eco_outlined,
-                                        color: Color(0xFF1A842E),
+                                        color: predictedColors.accent,
                                         size: 30,
                                       ),
                                     ),
@@ -455,7 +457,7 @@ class _ResultPageState extends State<ResultPage> {
                                       margin: EdgeInsets.symmetric(
                                         horizontal: isCompact ? 12 : 15,
                                       ),
-                                      color: const Color(0xFFC2DFC4),
+                                      color: predictedColors.divider,
                                     ),
                                     Expanded(
                                       child: Column(
@@ -464,10 +466,11 @@ class _ResultPageState extends State<ResultPage> {
                                         children: [
                                           Text(
                                             copy.predictedDiseaseLabel,
-                                            style: const TextStyle(
+                                            style: TextStyle(
                                               fontSize: 13,
-                                              fontWeight: FontWeight.w500,
-                                              color: Color(0xFF47634D),
+                                              fontWeight: FontWeight.w600,
+                                              color:
+                                                  predictedColors.subtitleText,
                                             ),
                                           ),
                                           const SizedBox(height: 2),
@@ -478,7 +481,7 @@ class _ResultPageState extends State<ResultPage> {
                                             style: TextStyle(
                                               fontSize: isCompact ? 19.5 : 22,
                                               fontWeight: FontWeight.w900,
-                                              color: const Color(0xFF0A4D18),
+                                              color: predictedColors.titleText,
                                               letterSpacing: -0.3,
                                               height: 1.15,
                                             ),
@@ -489,8 +492,8 @@ class _ResultPageState extends State<ResultPage> {
                                             '${prediction.confidence.toStringAsFixed(1)}%',
                                             style: TextStyle(
                                               fontSize: isCompact ? 13.5 : 14.5,
-                                              fontWeight: FontWeight.w600,
-                                              color: const Color(0xFF1E4225),
+                                              fontWeight: FontWeight.w700,
+                                              color: predictedColors.titleText,
                                             ),
                                           ),
                                         ],
@@ -562,6 +565,8 @@ class _ResultPageState extends State<ResultPage> {
                                       i++
                                     ) ...[
                                       _ProbabilityBarRow(
+                                        rawDisease:
+                                            prediction.probabilities[i].disease,
                                         label: copy.localizedDisease(
                                           prediction.probabilities[i].disease,
                                         ),
@@ -571,7 +576,7 @@ class _ResultPageState extends State<ResultPage> {
                                       ),
                                       if (i <
                                           prediction.probabilities.length - 1)
-                                        const SizedBox(height: 11),
+                                        const SizedBox(height: 8),
                                     ],
                                   ],
                                 ),
@@ -646,59 +651,154 @@ class _ResultPageState extends State<ResultPage> {
   }
 }
 
+class _DiseaseColorScheme {
+  final Color background;
+  final Color border;
+  final Color iconBackground;
+  final Color divider;
+  final Color accent;
+  final Color titleText;
+  final Color subtitleText;
+  final Color track;
+
+  const _DiseaseColorScheme({
+    required this.background,
+    required this.border,
+    required this.iconBackground,
+    required this.divider,
+    required this.accent,
+    required this.titleText,
+    required this.subtitleText,
+    required this.track,
+  });
+
+  static const _deadHeart = _DiseaseColorScheme(
+    background: Color(0xFFFDECEC),
+    border: Color(0xFFE57373),
+    iconBackground: Color(0xFFF9D6D6),
+    divider: Color(0xFFEFAFAF),
+    accent: Color(0xFFD32F2F),
+    titleText: Color(0xFF9E1C1C),
+    subtitleText: Color(0xFF6E3535),
+    track: Color(0xFFEBD9D9),
+  );
+
+  static const _healthyRice = _DiseaseColorScheme(
+    background: Color(0xFFE5F5E7),
+    border: Color(0xFF66BB6A),
+    iconBackground: Color(0xFFCFEFD2),
+    divider: Color(0xFFB5DFB8),
+    accent: Color(0xFF158A29),
+    titleText: Color(0xFF0A4D18),
+    subtitleText: Color(0xFF3E6346),
+    track: Color(0xFFD9E6DB),
+  );
+
+  static const _neckBlast = _DiseaseColorScheme(
+    background: Color(0xFFF3EAE1),
+    border: Color(0xFFA1887F),
+    iconBackground: Color(0xFFE8D8C8),
+    divider: Color(0xFFD1BCAE),
+    accent: Color(0xFF6D4C30),
+    titleText: Color(0xFF4E3019),
+    subtitleText: Color(0xFF634C3A),
+    track: Color(0xFFE3D9CF),
+  );
+
+  static const _whiteHead = _DiseaseColorScheme(
+    background: Color(0xFFFFF6D6),
+    border: Color(0xFFF0C954),
+    iconBackground: Color(0xFFFFECB0),
+    divider: Color(0xFFE6CF85),
+    accent: Color(0xFFD8A000),
+    titleText: Color(0xFF6B4200),
+    subtitleText: Color(0xFF5C4B24),
+    track: Color(0xFFEAE3CE),
+  );
+
+  static _DiseaseColorScheme forDisease(String rawDisease) {
+    switch (rawDisease.trim().toLowerCase()) {
+      case 'dead heart':
+        return _deadHeart;
+      case 'healthy rice':
+        return _healthyRice;
+      case 'neck blast':
+        return _neckBlast;
+      case 'white head':
+        return _whiteHead;
+      default:
+        return _healthyRice;
+    }
+  }
+}
+
 class _ProbabilityBarRow extends StatelessWidget {
+  final String rawDisease;
   final String label;
   final double probability;
 
-  const _ProbabilityBarRow({required this.label, required this.probability});
+  const _ProbabilityBarRow({
+    required this.rawDisease,
+    required this.label,
+    required this.probability,
+  });
 
   @override
   Widget build(BuildContext context) {
     final clamped = probability.clamp(0.0, 1.0);
     final percentText = '${(clamped * 100).toStringAsFixed(1)}%';
+    final colors = _DiseaseColorScheme.forDisease(rawDisease);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 13.8,
-                  fontWeight: FontWeight.w600,
-                  color: Color(0xFF283E2C),
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      decoration: BoxDecoration(
+        color: colors.background,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 13.8,
+                    fontWeight: FontWeight.w700,
+                    color: colors.titleText,
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(width: 8),
-            Text(
-              percentText,
-              style: const TextStyle(
-                fontSize: 13.8,
-                fontWeight: FontWeight.w700,
-                color: Color(0xFF17381D),
+              const SizedBox(width: 8),
+              Text(
+                percentText,
+                textAlign: TextAlign.right,
+                style: TextStyle(
+                  fontSize: 13.8,
+                  fontWeight: FontWeight.w700,
+                  color: colors.titleText,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(99),
+            child: SizedBox(
+              height: 8,
+              child: LinearProgressIndicator(
+                value: clamped,
+                color: colors.accent,
+                backgroundColor: colors.track,
+                borderRadius: BorderRadius.circular(99),
               ),
             ),
-          ],
-        ),
-        const SizedBox(height: 6),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(99),
-          child: SizedBox(
-            height: 8,
-            child: LinearProgressIndicator(
-              value: clamped,
-              color: const Color(0xFF118024),
-              backgroundColor: const Color(0xFFE4ECE5),
-              borderRadius: BorderRadius.circular(99),
-            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
