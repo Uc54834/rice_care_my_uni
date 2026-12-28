@@ -327,14 +327,23 @@ class _FarmerDetailsPageState extends State<FarmerDetailsPage> {
       child: CustomPaint(
         painter: const _HeaderWavePainter(),
         child: Padding(
-          padding: EdgeInsets.fromLTRB(16, topInset + 8, 16, 12),
+          padding: EdgeInsets.fromLTRB(4, topInset + 6, 14, 12),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
+              IconButton(
+                tooltip: 'Back',
+                onPressed: () => Navigator.maybePop(context),
+                icon: const Icon(
+                  Icons.arrow_back_rounded,
+                  color: AppTheme.darkGreen,
+                  size: 26,
+                ),
+              ),
               // Existing RiceCare logo blended seamlessly on light green header.
               SizedBox(
-                width: 44,
-                height: 44,
+                width: 38,
+                height: 38,
                 child: MultiplyBlend(
                   child: Image.asset(
                     'assets/images/ricecare_logo.png',
@@ -347,9 +356,10 @@ class _FarmerDetailsPageState extends State<FarmerDetailsPage> {
               const Expanded(
                 child: Text(
                   'RiceCare',
+                  maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 23,
+                    fontSize: 22,
                     fontWeight: FontWeight.w900,
                     fontStyle: FontStyle.italic,
                     color: AppTheme.darkGreen,
@@ -369,98 +379,8 @@ class _FarmerDetailsPageState extends State<FarmerDetailsPage> {
     );
   }
 
-  Widget _buildProgressCard(_FarmerRegistrationCopy copy) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      decoration: BoxDecoration(
-        color: AppTheme.surfaceWhite,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppTheme.borderGreen),
-        boxShadow: [
-          BoxShadow(
-            color: AppTheme.darkGreen.withValues(alpha: 0.045),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 4,
-                ),
-                decoration: BoxDecoration(
-                  color: AppTheme.lightGreen,
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Text(
-                  copy.stepLabel,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    color: Color(0xFF157A2E),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  copy.personalDetails,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w600,
-                    color: AppTheme.textPrimary,
-                  ),
-                ),
-              ),
-              const Text(
-                '50%',
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w800,
-                  color: Color(0xFF157A2E),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(99),
-            child: SizedBox(
-              height: 7,
-              child: Row(
-                children: [
-                  Expanded(
-                    flex: 1,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [AppTheme.darkGreen, Color(0xFF1E8436)],
-                        ),
-                        borderRadius: BorderRadius.circular(99),
-                      ),
-                    ),
-                  ),
-                  const Expanded(
-                    flex: 1,
-                    child: ColoredBox(color: Color(0xFFE3EAE4)),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildFarmerBanner(_FarmerRegistrationCopy copy) {
+  Widget _buildFarmerBanner(_FarmerRegistrationCopy copy, bool isCompact) {
+    final avatarSize = isCompact ? 80.0 : 94.0;
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
@@ -474,7 +394,7 @@ class _FarmerDetailsPageState extends State<FarmerDetailsPage> {
           BoxShadow(
             color: AppTheme.darkGreen.withValues(alpha: 0.22),
             blurRadius: 16,
-            offset: const Offset(0, 7),
+            offset: const Offset(0, 6),
           ),
         ],
       ),
@@ -500,9 +420,9 @@ class _FarmerDetailsPageState extends State<FarmerDetailsPage> {
                     end: Alignment.centerRight,
                     stops: const [0.0, 0.56, 0.85, 1.0],
                     colors: [
-                      const Color(0xFF08541F).withValues(alpha: 0.88),
+                      const Color(0xFF08541F).withValues(alpha: 0.90),
                       const Color(0xFF0B6727).withValues(alpha: 0.72),
-                      const Color(0xFF0B6727).withValues(alpha: 0.16),
+                      const Color(0xFF0B6727).withValues(alpha: 0.14),
                       Colors.transparent,
                     ],
                   ),
@@ -510,7 +430,12 @@ class _FarmerDetailsPageState extends State<FarmerDetailsPage> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(14, 16, 16, 16),
+              padding: EdgeInsets.fromLTRB(
+                isCompact ? 12 : 14,
+                isCompact ? 13 : 15,
+                isCompact ? 12 : 16,
+                isCompact ? 13 : 15,
+              ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
@@ -518,13 +443,13 @@ class _FarmerDetailsPageState extends State<FarmerDetailsPage> {
                   // farmer.png (875x1798) has transparent vertical padding
                   // around an 824x828 circle centered at (436, 858).
                   Container(
-                    width: 96,
-                    height: 96,
+                    width: avatarSize,
+                    height: avatarSize,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: Colors.white,
                       border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.92),
+                        color: Colors.white.withValues(alpha: 0.95),
                         width: 2.5,
                       ),
                       boxShadow: [
@@ -549,36 +474,36 @@ class _FarmerDetailsPageState extends State<FarmerDetailsPage> {
                   ),
                   const SizedBox(width: 12),
                   Container(
-                    width: 1.2,
-                    height: 76,
-                    color: Colors.white.withValues(alpha: 0.45),
+                    width: 1.1,
+                    height: isCompact ? 64 : 74,
+                    color: Colors.white.withValues(alpha: 0.42),
                   ),
-                  const SizedBox(width: 14),
+                  const SizedBox(width: 12),
                   Expanded(
                     child: Padding(
-                      padding: const EdgeInsets.only(right: 40),
+                      padding: EdgeInsets.only(right: isCompact ? 10 : 28),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
                             copy.bannerTitle,
-                            style: const TextStyle(
-                              fontSize: 20,
+                            style: TextStyle(
+                              fontSize: isCompact ? 18 : 20,
                               fontWeight: FontWeight.w800,
                               color: Colors.white,
-                              height: 1.25,
+                              height: 1.2,
                               letterSpacing: -0.2,
                             ),
                           ),
-                          const SizedBox(height: 6),
+                          const SizedBox(height: 5),
                           Text(
                             copy.bannerSubtitle,
                             style: TextStyle(
-                              fontSize: 13,
+                              fontSize: isCompact ? 12.5 : 13.5,
                               fontWeight: FontWeight.w500,
-                              color: Colors.white.withValues(alpha: 0.92),
-                              height: 1.35,
+                              color: Colors.white.withValues(alpha: 0.94),
+                              height: 1.3,
                             ),
                           ),
                         ],
@@ -594,13 +519,57 @@ class _FarmerDetailsPageState extends State<FarmerDetailsPage> {
     );
   }
 
-  Widget _buildPersonalInfoCard(_FarmerRegistrationCopy copy) {
+  InputDecoration _buildFieldDecoration({
+    required String hintText,
+    required IconData icon,
+  }) {
+    const borderColor = Color(0xFFD2DDD4);
+    return InputDecoration(
+      hintText: hintText,
+      filled: true,
+      fillColor: Colors.white,
+      isDense: true,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+      hintStyle: const TextStyle(
+        color: Color(0xFF7D8C80),
+        fontSize: 14,
+        fontWeight: FontWeight.w400,
+      ),
+      prefixIcon: Padding(
+        padding: const EdgeInsets.only(left: 12, right: 10),
+        child: Icon(icon, size: 22, color: const Color(0xFF0F7A29)),
+      ),
+      prefixIconConstraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(13),
+        borderSide: const BorderSide(color: borderColor, width: 1.1),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(13),
+        borderSide: const BorderSide(color: borderColor, width: 1.1),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(13),
+        borderSide: const BorderSide(color: Color(0xFF0F7A29), width: 1.5),
+      ),
+      errorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(13),
+        borderSide: const BorderSide(color: AppTheme.errorRed, width: 1.2),
+      ),
+      focusedErrorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(13),
+        borderSide: const BorderSide(color: AppTheme.errorRed, width: 1.5),
+      ),
+    );
+  }
+
+  Widget _buildPersonalInfoCard(_FarmerRegistrationCopy copy, bool isCompact) {
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
         color: AppTheme.surfaceWhite,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppTheme.borderGreen),
+        border: Border.all(color: const Color(0xFFDDE7DF)),
         boxShadow: [
           BoxShadow(
             color: AppTheme.darkGreen.withValues(alpha: 0.055),
@@ -614,17 +583,22 @@ class _FarmerDetailsPageState extends State<FarmerDetailsPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Card header with subtle wave accent, clipboard illustration & divider.
+            // Card header with light-green diagonal accent, illustration & divider.
             CustomPaint(
               painter: const _CardHeaderWavePainter(),
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(14, 14, 16, 12),
+                padding: EdgeInsets.fromLTRB(
+                  isCompact ? 12 : 16,
+                  isCompact ? 12 : 14,
+                  isCompact ? 12 : 16,
+                  isCompact ? 10 : 12,
+                ),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     SizedBox(
-                      width: 96,
-                      height: 76,
+                      width: isCompact ? 76 : 90,
+                      height: isCompact ? 62 : 72,
                       child: Image.asset(
                         'assets/images/decorations/personal_information.png',
                         fit: BoxFit.contain,
@@ -633,20 +607,20 @@ class _FarmerDetailsPageState extends State<FarmerDetailsPage> {
                     ),
                     const SizedBox(width: 10),
                     Container(
-                      width: 1.5,
-                      height: 58,
-                      color: AppTheme.darkGreen.withValues(alpha: 0.45),
+                      width: 1.4,
+                      height: isCompact ? 48 : 54,
+                      color: AppTheme.darkGreen.withValues(alpha: 0.42),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
                         copy.sectionTitle,
-                        style: const TextStyle(
-                          fontSize: 19,
+                        style: TextStyle(
+                          fontSize: isCompact ? 17.5 : 19,
                           fontWeight: FontWeight.w800,
-                          color: AppTheme.darkGreen,
-                          height: 1.25,
-                          letterSpacing: -0.2,
+                          color: const Color(0xFF0E4D1B),
+                          height: 1.2,
+                          letterSpacing: -0.25,
                         ),
                       ),
                     ),
@@ -655,7 +629,12 @@ class _FarmerDetailsPageState extends State<FarmerDetailsPage> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 18),
+              padding: EdgeInsets.fromLTRB(
+                isCompact ? 14 : 16,
+                10,
+                isCompact ? 14 : 16,
+                isCompact ? 16 : 18,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -663,13 +642,13 @@ class _FarmerDetailsPageState extends State<FarmerDetailsPage> {
                     copy.sectionInstruction,
                     style: const TextStyle(
                       fontSize: 13.5,
-                      color: AppTheme.textSecondary,
-                      height: 1.4,
+                      color: Color(0xFF3E4F42),
+                      height: 1.35,
                     ),
                   ),
-                  const SizedBox(height: 14),
-                  const Divider(height: 1, color: Color(0xFFE6EFE7)),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 10),
+                  const Divider(height: 1, color: Color(0xFFE7EFE8)),
+                  const SizedBox(height: 13),
 
                   // Field 1: NIC Number
                   _buildLocalizedFieldLabel(
@@ -685,12 +664,9 @@ class _FarmerDetailsPageState extends State<FarmerDetailsPage> {
                       FilteringTextInputFormatter.allow(RegExp(r'[0-9vVxX]')),
                       LengthLimitingTextInputFormatter(12),
                     ],
-                    decoration: InputDecoration(
+                    decoration: _buildFieldDecoration(
                       hintText: copy.nicHint,
-                      prefixIcon: const Icon(
-                        Icons.badge_outlined,
-                        color: AppTheme.primaryGreen,
-                      ),
+                      icon: Icons.badge_outlined,
                     ),
                     validator: (value) {
                       final nic = value?.trim() ?? '';
@@ -703,7 +679,7 @@ class _FarmerDetailsPageState extends State<FarmerDetailsPage> {
                       return null;
                     },
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 13),
 
                   // Field 2: Farmer's Name
                   _buildLocalizedFieldLabel(label: copy.nameLabel),
@@ -713,20 +689,17 @@ class _FarmerDetailsPageState extends State<FarmerDetailsPage> {
                     textCapitalization: TextCapitalization.words,
                     textInputAction: TextInputAction.next,
                     autofillHints: const [AutofillHints.name],
-                    decoration: InputDecoration(
+                    decoration: _buildFieldDecoration(
                       hintText: copy.nameHint,
-                      prefixIcon: const Icon(
-                        Icons.person_outline_rounded,
-                        color: AppTheme.primaryGreen,
-                      ),
+                      icon: Icons.person_outline_rounded,
                     ),
                     validator: (value) => value == null || value.trim().isEmpty
                         ? copy.nameEmptyError
                         : null,
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 13),
 
-                  // Field 3: Farmer Age
+                  // Field 3: Farmer Age (Years)
                   _buildLocalizedFieldLabel(label: copy.ageLabel),
                   TextFormField(
                     controller: _ageController,
@@ -738,12 +711,9 @@ class _FarmerDetailsPageState extends State<FarmerDetailsPage> {
                       LengthLimitingTextInputFormatter(3),
                     ],
                     onFieldSubmitted: (_) => _saveFarmerDetails(),
-                    decoration: InputDecoration(
+                    decoration: _buildFieldDecoration(
                       hintText: copy.ageHint,
-                      prefixIcon: const Icon(
-                        Icons.calendar_today_outlined,
-                        color: AppTheme.primaryGreen,
-                      ),
+                      icon: Icons.calendar_today_outlined,
                     ),
                     validator: (value) {
                       final age = int.tryParse(value?.trim() ?? '');
@@ -831,30 +801,30 @@ class _FarmerDetailsPageState extends State<FarmerDetailsPage> {
   Widget _buildContinueButton(_FarmerRegistrationCopy copy) {
     return Container(
       width: double.infinity,
-      height: 56,
+      height: 54,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(28),
+        borderRadius: BorderRadius.circular(27),
         gradient: LinearGradient(
           colors: _isSaving
               ? [
                   AppTheme.primaryGreen.withValues(alpha: 0.65),
                   AppTheme.darkGreen.withValues(alpha: 0.65),
                 ]
-              : const [Color(0xFF0A6620), Color(0xFF1A8734), Color(0xFF0A6620)],
+              : const [Color(0xFF0A6620), Color(0xFF157D2D), Color(0xFF0A6620)],
           begin: Alignment.centerLeft,
           end: Alignment.centerRight,
         ),
         boxShadow: [
           BoxShadow(
-            color: AppTheme.darkGreen.withValues(alpha: 0.24),
-            blurRadius: 14,
-            offset: const Offset(0, 6),
+            color: AppTheme.darkGreen.withValues(alpha: 0.22),
+            blurRadius: 12,
+            offset: const Offset(0, 5),
           ),
         ],
       ),
       child: Material(
         color: Colors.transparent,
-        borderRadius: BorderRadius.circular(28),
+        borderRadius: BorderRadius.circular(27),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: _isSaving ? null : _saveFarmerDetails,
@@ -959,6 +929,7 @@ class _FarmerDetailsPageState extends State<FarmerDetailsPage> {
     final copy = _copy;
     final mediaPadding = MediaQuery.paddingOf(context);
     final viewInsetsBottom = MediaQuery.viewInsetsOf(context).bottom;
+    final isCompact = MediaQuery.sizeOf(context).width < 360;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark.copyWith(
@@ -982,7 +953,12 @@ class _FarmerDetailsPageState extends State<FarmerDetailsPage> {
                       _buildHeader(mediaPadding.top),
                       Expanded(
                         child: Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                          padding: EdgeInsets.fromLTRB(
+                            isCompact ? 12 : 16,
+                            6,
+                            isCompact ? 12 : 16,
+                            10,
+                          ),
                           child: Center(
                             child: ConstrainedBox(
                               constraints: const BoxConstraints(maxWidth: 520),
@@ -995,14 +971,12 @@ class _FarmerDetailsPageState extends State<FarmerDetailsPage> {
                                   crossAxisAlignment:
                                       CrossAxisAlignment.stretch,
                                   children: [
-                                    _buildProgressCard(copy),
+                                    _buildFarmerBanner(copy, isCompact),
                                     const SizedBox(height: 14),
-                                    _buildFarmerBanner(copy),
-                                    const SizedBox(height: 16),
-                                    _buildPersonalInfoCard(copy),
+                                    _buildPersonalInfoCard(copy, isCompact),
                                     const SizedBox(height: 14),
                                     _buildSecurityCard(copy),
-                                    const SizedBox(height: 18),
+                                    const SizedBox(height: 16),
                                     _buildContinueButton(copy),
                                   ],
                                 ),
@@ -1063,7 +1037,9 @@ class _LanguageSwitcher extends StatelessWidget {
               duration: const Duration(milliseconds: 180),
               padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
               decoration: BoxDecoration(
-                color: isSelected ? AppTheme.primaryGreen : Colors.transparent,
+                color: isSelected
+                    ? const Color(0xFF0A6620)
+                    : Colors.transparent,
                 borderRadius: BorderRadius.circular(16),
               ),
               child: Text(
@@ -1136,15 +1112,15 @@ class _CardHeaderWavePainter extends CustomPainter {
     canvas.drawRect(Rect.fromLTWH(0, 0, w, h), bgPaint);
 
     final wavePath = Path()
-      ..moveTo(w * 0.42, h)
-      ..quadraticBezierTo(w * 0.68, h * 0.78, w, h * 0.16)
+      ..moveTo(w * 0.45, h)
+      ..lineTo(w, h * 0.08)
       ..lineTo(w, h)
       ..close();
     final wavePaint = Paint()
       ..shader = LinearGradient(
         colors: [
-          const Color(0xFF9AD686).withValues(alpha: 0.25),
-          const Color(0xFF6BBF59).withValues(alpha: 0.45),
+          const Color(0xFFCDE9C5).withValues(alpha: 0.45),
+          const Color(0xFFB3DDA8).withValues(alpha: 0.58),
         ],
         begin: Alignment.bottomLeft,
         end: Alignment.topRight,
