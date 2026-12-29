@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../services/prediction_history_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/app_back_button.dart';
 import '../widgets/app_language_selector.dart';
 import '../widgets/login_decorations.dart';
 
@@ -447,22 +448,15 @@ class _PredictionHistoryPageState extends State<PredictionHistoryPage> {
     bool isCompact,
   ) {
     return Padding(
-      padding: EdgeInsets.fromLTRB(6, topInset + 4, 16, 10),
+      padding: EdgeInsets.fromLTRB(14, topInset + 10, 16, 10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Top row: Back button + existing RiceCare logo + brand name.
           Row(
             children: [
-              IconButton(
-                tooltip: copy.backTooltip,
-                onPressed: () => Navigator.maybePop(context),
-                icon: const Icon(
-                  Icons.arrow_back_rounded,
-                  color: AppTheme.darkGreen,
-                  size: 26,
-                ),
-              ),
+              AppBackButton(tooltip: copy.backTooltip),
+              const SizedBox(width: 12),
               SizedBox(
                 width: 34,
                 height: 34,
@@ -494,7 +488,7 @@ class _PredictionHistoryPageState extends State<PredictionHistoryPage> {
 
           // Title row + existing English / Sinhala / Tamil language selector.
           Padding(
-            padding: const EdgeInsets.only(left: 12),
+            padding: const EdgeInsets.only(left: 4),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
@@ -524,7 +518,7 @@ class _PredictionHistoryPageState extends State<PredictionHistoryPage> {
 
           // Total history summary pill.
           Padding(
-            padding: const EdgeInsets.only(left: 12),
+            padding: const EdgeInsets.only(left: 4),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(

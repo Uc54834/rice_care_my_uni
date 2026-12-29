@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../theme/app_theme.dart';
+import '../widgets/app_back_button.dart';
 import '../widgets/login_decorations.dart';
 import 'paddy_field_details_page.dart';
 
@@ -327,19 +328,12 @@ class _FarmerDetailsPageState extends State<FarmerDetailsPage> {
       child: CustomPaint(
         painter: const _HeaderWavePainter(),
         child: Padding(
-          padding: EdgeInsets.fromLTRB(4, topInset + 6, 14, 12),
+          padding: EdgeInsets.fromLTRB(14, topInset + 10, 14, 12),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              IconButton(
-                tooltip: 'Back',
-                onPressed: () => Navigator.maybePop(context),
-                icon: const Icon(
-                  Icons.arrow_back_rounded,
-                  color: AppTheme.darkGreen,
-                  size: 26,
-                ),
-              ),
+              const AppBackButton(tooltip: 'Back'),
+              const SizedBox(width: 12),
               // Existing RiceCare logo blended seamlessly on light green header.
               SizedBox(
                 width: 38,

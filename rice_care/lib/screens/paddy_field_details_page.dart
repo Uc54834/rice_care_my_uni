@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../theme/app_theme.dart';
+import '../widgets/app_back_button.dart';
 import '../widgets/app_language_selector.dart';
 import '../widgets/login_decorations.dart';
 import 'image_selection_page.dart';
@@ -616,7 +617,6 @@ class _PaddyFieldDetailsPageState extends State<PaddyFieldDetailsPage> {
   }
 
   Widget _buildHeader(double topInset, _PaddyFieldCopy copy) {
-    final backTooltip = MaterialLocalizations.of(context).backButtonTooltip;
     return SizedBox(
       width: double.infinity,
       child: CustomPaint(
@@ -627,38 +627,7 @@ class _PaddyFieldDetailsPageState extends State<PaddyFieldDetailsPage> {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               // Circular white back button at top-left.
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: const Color(0xFFE1ECE3)),
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppTheme.darkGreen.withValues(alpha: 0.08),
-                      blurRadius: 8,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
-                ),
-                child: Material(
-                  color: Colors.transparent,
-                  shape: const CircleBorder(),
-                  child: IconButton(
-                    padding: EdgeInsets.zero,
-                    tooltip: backTooltip,
-                    icon: const Icon(
-                      Icons.arrow_back_rounded,
-                      color: AppTheme.darkGreen,
-                      size: 22,
-                    ),
-                    onPressed: () {
-                      Navigator.maybePop(context);
-                    },
-                  ),
-                ),
-              ),
+              const AppBackButton(),
               const SizedBox(width: 12),
               // Existing RiceCare logo and brand name.
               SizedBox(
