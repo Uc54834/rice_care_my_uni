@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../services/auth_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_back_button.dart';
 import '../widgets/login_decorations.dart';
+import 'login_page.dart';
 import 'paddy_field_details_page.dart';
 
 enum _RegistrationLanguage {
@@ -178,12 +180,14 @@ class FarmerDetailsPage extends StatefulWidget {
 
 class _FarmerDetailsPageState extends State<FarmerDetailsPage> {
   final _formKey = GlobalKey<FormState>();
+  final _authService = AuthService();
   final _nicController = TextEditingController();
   final _nameController = TextEditingController();
   final _ageController = TextEditingController();
 
   _RegistrationLanguage _selectedLanguage = _RegistrationLanguage.english;
   bool _isSaving = false;
+  bool _isSigningOut = false;
   bool _submitted = false;
 
   _FarmerRegistrationCopy get _copy =>
@@ -322,6 +326,38 @@ class _FarmerDetailsPageState extends State<FarmerDetailsPage> {
     }
   }
 
+  Future<void> _handleBackToLogin() async {
+    if (_isSigningOut || _isSaving) return;
+    setState(() => _isSigningOut = true);
+
+    try {
+      await _authService.signOut();
+      if (!mounted) return;
+
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(builder: (_) => const LoginPage()),
+        (route) => false,
+      );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Row(
+            children: [
+              const Icon(Icons.error_outline, color: Colors.white, size: 20),
+              const SizedBox(width: 10),
+              Expanded(child: Text('Could not sign out: $error')),
+            ],
+          ),
+          backgroundColor: AppTheme.errorRed,
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _isSigningOut = false);
+    }
+  }
+
   Widget _buildHeader(double topInset) {
     return SizedBox(
       width: double.infinity,
@@ -332,7 +368,10 @@ class _FarmerDetailsPageState extends State<FarmerDetailsPage> {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              const AppBackButton(tooltip: 'Back'),
+              AppBackButton(
+                tooltip: 'Back',
+                onPressed: _isSigningOut ? null : _handleBackToLogin,
+              ),
               const SizedBox(width: 12),
               // Existing RiceCare logo blended seamlessly on light green header.
               SizedBox(
