@@ -616,83 +616,82 @@ class _PaddyFieldDetailsPageState extends State<PaddyFieldDetailsPage> {
   }
 
   Widget _buildHeader(double topInset, _PaddyFieldCopy copy) {
+    final backTooltip = MaterialLocalizations.of(context).backButtonTooltip;
     return SizedBox(
       width: double.infinity,
       child: CustomPaint(
         painter: const _PaddyHeaderWavePainter(),
         child: Padding(
-          padding: EdgeInsets.fromLTRB(12, topInset + 6, 16, 10),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          padding: EdgeInsets.fromLTRB(14, topInset + 10, 14, 14),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              // Brand row with existing RiceCare logo blended seamlessly.
-              Padding(
-                padding: const EdgeInsets.only(left: 4),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    SizedBox(
-                      width: 34,
-                      height: 34,
-                      child: MultiplyBlend(
-                        child: Image.asset(
-                          'assets/images/ricecare_logo.png',
-                          fit: BoxFit.contain,
-                          filterQuality: FilterQuality.high,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    const Text(
-                      'RiceCare',
-                      style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w900,
-                        fontStyle: FontStyle.italic,
-                        color: AppTheme.darkGreen,
-                        letterSpacing: -0.5,
-                      ),
+              // Circular white back button at top-left.
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: const Color(0xFFE1ECE3)),
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppTheme.darkGreen.withValues(alpha: 0.08),
+                      blurRadius: 8,
+                      offset: const Offset(0, 2),
                     ),
                   ],
                 ),
-              ),
-              const SizedBox(height: 6),
-              // Navigation & language selector row matching reference screenshot.
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  IconButton(
+                child: Material(
+                  color: Colors.transparent,
+                  shape: const CircleBorder(),
+                  child: IconButton(
+                    padding: EdgeInsets.zero,
+                    tooltip: backTooltip,
                     icon: const Icon(
                       Icons.arrow_back_rounded,
                       color: AppTheme.darkGreen,
-                      size: 24,
+                      size: 22,
                     ),
-                    tooltip: MaterialLocalizations.of(context)
-                        .backButtonTooltip,
                     onPressed: () {
                       Navigator.maybePop(context);
                     },
-                    visualDensity: VisualDensity.compact,
                   ),
-                  const SizedBox(width: 2),
-                  Expanded(
-                    child: Text(
-                      copy.appBarTitle,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w800,
-                        color: AppTheme.darkGreen,
-                        letterSpacing: -0.2,
-                      ),
-                    ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              // Existing RiceCare logo and brand name.
+              SizedBox(
+                width: 34,
+                height: 34,
+                child: MultiplyBlend(
+                  child: Image.asset(
+                    'assets/images/ricecare_logo.png',
+                    fit: BoxFit.contain,
+                    filterQuality: FilterQuality.high,
                   ),
-                  const SizedBox(width: 8),
-                  AppLanguageSelector(
-                    selectedLanguage: _selectedLanguage,
-                    onSelected: _onLanguageSelected,
+                ),
+              ),
+              const SizedBox(width: 6),
+              const Expanded(
+                child: Text(
+                  'RiceCare',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 21,
+                    fontWeight: FontWeight.w900,
+                    fontStyle: FontStyle.italic,
+                    color: AppTheme.darkGreen,
+                    letterSpacing: -0.5,
                   ),
-                ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              // Language selector aligned to top-right on the same row.
+              AppLanguageSelector(
+                selectedLanguage: _selectedLanguage,
+                onSelected: _onLanguageSelected,
               ),
             ],
           ),
@@ -1534,23 +1533,22 @@ class _PaddyHeaderWavePainter extends CustomPainter {
     canvas.drawRect(Rect.fromLTWH(0, 0, w, h), bgPaint);
 
     final wavePath = Path()
-      ..moveTo(w * 0.36, h * 0.56)
-      ..quadraticBezierTo(w * 0.62, h * 0.45, w * 0.80, h * 0.14)
-      ..quadraticBezierTo(w * 0.90, 0, w, h * 0.04)
-      ..lineTo(w, h * 0.52)
-      ..quadraticBezierTo(w * 0.72, h * 0.54, w * 0.36, h * 0.56)
+      ..moveTo(w * 0.42, h)
+      ..quadraticBezierTo(w * 0.68, h * 0.78, w * 0.88, h * 0.28)
+      ..quadraticBezierTo(w * 0.94, h * 0.14, w, h * 0.08)
+      ..lineTo(w, h)
       ..close();
     final wavePaint = Paint()
-      ..color = const Color(0xFF9CD98B).withValues(alpha: 0.44);
+      ..color = const Color(0xFF9CD98B).withValues(alpha: 0.42);
     canvas.drawPath(wavePath, wavePaint);
 
     final lightWavePath = Path()
-      ..moveTo(w * 0.56, h * 0.54)
-      ..quadraticBezierTo(w * 0.78, h * 0.42, w, h * 0.22)
-      ..lineTo(w, h * 0.54)
+      ..moveTo(w * 0.62, h)
+      ..quadraticBezierTo(w * 0.82, h * 0.76, w, h * 0.44)
+      ..lineTo(w, h)
       ..close();
     final lightWavePaint = Paint()
-      ..color = const Color(0xFFC2EBB6).withValues(alpha: 0.45);
+      ..color = const Color(0xFFC2EBB6).withValues(alpha: 0.46);
     canvas.drawPath(lightWavePath, lightWavePaint);
   }
 
